@@ -1,0 +1,154 @@
+West Bengal:
+import numpy as np
+import pandas as pd
+import geopandas as gpd
+import matplotlib.pyplot as plt
+
+# Load dataset
+data_path = "C:/Users/soham/Downloads/west_bengal_precipitation.csv"
+data = pd.read_csv(data_path)
+
+# Load map outline
+map_path = "C:/Users/soham/Downloads/WestBengal.geojson"
+west_bengal_map = gpd.read_file(map_path)
+
+# Extract relevant columns (latitude, longitude, annual rainfall)
+data = data[['Latitude', 'Longitude', 'ANNUAL']].dropna()
+
+# Normalize rainfall values for better visualization
+min_rainfall, max_rainfall = data['ANNUAL'].min(), data['ANNUAL'].max()
+data['Rainfall_Normalized'] = (data['ANNUAL'] - min_rainfall) / (max_rainfall - min_rainfall)
+
+# Define colormap for rainfall intensity
+cmap = plt.cm.viridis
+
+# Plot map
+fig, ax = plt.subplots(figsize=(10, 8))
+west_bengal_map.plot(ax=ax, color='lightgray', edgecolor='black')
+
+# Plot rainfall data with a color gradient and varying marker sizes
+sc = ax.scatter(
+    data['Longitude'], data['Latitude'], 
+    c=data['ANNUAL'], cmap=cmap, edgecolor='black', alpha=0.75, 
+    s=50 + data['Rainfall_Normalized'] * 150  # Scale marker sizes based on rainfall
+)
+
+# Add colorbar for reference
+cbar = plt.colorbar(sc, ax=ax, label='Annual Rainfall (mm)')
+
+ax.set_title('Rainfall Distribution in West Bengal')
+ax.set_xlabel('Longitude')
+ax.set_ylabel('Latitude')
+plt.show()
+
+
+
+
+
+
+
+
+
+
+
+Eastern region:
+import numpy as np
+import pandas as pd
+import geopandas as gpd
+import matplotlib.pyplot as plt
+
+# Load dataset
+data_path = "C:/Users/soham/Downloads/final_rainfall_data (2).csv"
+data = pd.read_csv(data_path)
+
+# Load map outlines
+states = {
+    "West Bengal": gpd.read_file("C:/Users/soham/Downloads/WestBengal (1).geojson"),
+    "Orissa": gpd.read_file("C:/Users/soham/Downloads/Orissa.geojson"),
+    "Bihar": gpd.read_file("C:/Users/soham/Downloads/bihar.json"),
+    "Jharkhand": gpd.read_file("C:/Users/soham/Downloads/Jharkhand.geojson")
+}
+
+# Extract relevant columns (latitude, longitude, annual rainfall)
+data = data[['Latitude', 'Longitude', 'ANNUAL']].dropna()
+
+# Normalize rainfall values for better visualization
+min_rainfall, max_rainfall = data['ANNUAL'].min(), data['ANNUAL'].max()
+data['Rainfall_Normalized'] = (data['ANNUAL'] - min_rainfall) / (max_rainfall - min_rainfall)
+
+# Define colormap for rainfall intensity
+cmap = plt.cm.viridis
+
+# Function to filter dataset based on state boundaries
+def filter_data_by_state(state_gdf, data):
+    state_poly = state_gdf.unary_union  # Merge all polygons into one
+    points = gpd.GeoDataFrame(data, geometry=gpd.points_from_xy(data.Longitude, data.Latitude), crs=state_gdf.crs)
+    return points[points.geometry.within(state_poly)]
+
+# Plot maps for each state
+fig, axes = plt.subplots(2, 2, figsize=(15, 12))
+axes = axes.flatten()
+
+for idx, (state_name, state_gdf) in enumerate(states.items()):
+    ax = axes[idx]
+    state_gdf.plot(ax=ax, color='lightgray', edgecolor='black')
+    
+    state_data = filter_data_by_state(state_gdf, data)
+    
+    ax.scatter(
+        state_data['Longitude'], state_data['Latitude'], 
+        c=state_data['ANNUAL'], cmap=cmap, edgecolor='black', alpha=0.75, 
+        s=50 + state_data['Rainfall_Normalized'] * 150  # Scale marker sizes based on rainfall
+    )
+    
+    ax.set_title(f'Rainfall Distribution in {state_name}')
+    ax.set_xlabel('Longitude')
+    ax.set_ylabel('Latitude')
+    
+plt.tight_layout()
+plt.show()
+
+
+
+Kolkata:
+import numpy as np
+import pandas as pd
+import geopandas as gpd
+import matplotlib.pyplot as plt
+
+# Load dataset
+data_path = "C:/Users/soham/Downloads/Kolkata_Rainfall_Expanded.csv"
+data = pd.read_csv(data_path)
+
+# Load map outline
+map_path = "C:/Users/soham/Downloads/kolkata.geojson"
+west_bengal_map = gpd.read_file(map_path)
+
+# Extract relevant columns (latitude, longitude, annual rainfall)
+data = data[['latitude', 'longitude', 'annual']].dropna()
+
+# Normalize rainfall values for better visualization
+min_rainfall, max_rainfall = data['annual'].min(), data['annual'].max()
+data['Rainfall_Normalized'] = (data['annual'] - min_rainfall) / (max_rainfall - min_rainfall)
+
+# Define colormap for rainfall intensity
+cmap = plt.cm.viridis
+
+# Plot map
+fig, ax = plt.subplots(figsize=(10, 8))
+west_bengal_map.plot(ax=ax, color='lightgray', edgecolor='black')
+
+# Plot rainfall data with a color gradient and varying marker sizes
+sc = ax.scatter(
+    data['longitude'], data['latitude'], 
+    c=data['annual'], cmap=cmap, edgecolor='black', alpha=0.75, 
+    s=50 + data['Rainfall_Normalized'] * 150  # Scale marker sizes based on rainfall
+)
+
+# Add colorbar for reference
+cbar = plt.colorbar(sc, ax=ax, label='Annual Rainfall (mm)')
+
+ax.set_title('Rainfall Distribution in West Bengal')
+ax.set_xlabel('Longitude')
+ax.set_ylabel('Latitude')
+plt.show()
